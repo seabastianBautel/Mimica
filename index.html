@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mímica por equipos</title>
+<meta name="claude:search" content="Juego de mímica (charadas, dígalo con mímica) por equipos. Muestra palabras al azar por categoría con un temporizador de 2 minutos; se cargan equipos y participantes, cada turno tiene 5 palabras, el reloj se ajusta hasta 4 minutos y cada palabra adivinada suma un punto. Escenario rojo con un mimo que sostiene la tarjeta de la palabra.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--red:light-dark(#d42a27,#8e1719);--bg:light-dark(#fff,#170f10);--ink:light-dark(#161213,#fbf1f1);--line:light-dark(#161213,#6b5557);--soft:light-dark(#ffe3e6,#33191c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px}
+button{border:2px solid var(--line);background:none;color:inherit;font-weight:800;padding:8px 16px;cursor:pointer}
+input,select{border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px;width:100%}
+form button,.tn button{flex:none}
+:focus-visible{outline:3px solid #2f7bff;outline-offset:2px}
+.wrap{max-width:1100px;margin:auto;padding-inline:max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#stage{background:var(--red);color:#fff;padding-block:20px 36px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(26px,5vw,38px)}
+#who{text-align:center;margin:14px 0 0;font-size:19px;font-weight:600}#who b{font-weight:800}
+.mime{display:block;width:min(300px,70vw);margin:4px auto -26px}
+.mime .o,.mime .r{display:none}.run .mime .r,.over .mime .o{display:block}.run .mime .i,.over .mime .i{display:none}
+#card{position:relative;max-width:680px;margin:auto;background:#fff;color:#161213;border-radius:16px;padding:34px 20px 22px;text-align:center;box-shadow:0 10px 0 #0004}
+.glove{position:absolute;top:-22px;width:66px}.glove.l{left:7%}.glove.d{right:7%;transform:scaleX(-1)}
+#cat{font-weight:600;min-height:24px;color:#6a5256}
+#word{font-size:clamp(30px,7.4vw,58px);min-height:2.15em;display:grid;place-items:center;overflow-wrap:break-word}
+#clock{font-size:clamp(44px,9vw,68px);font-variant-numeric:tabular-nums}
+.bar{height:14px;background:#ffd9dd;border-radius:7px;overflow:hidden;margin:6px 0 18px}.bar i{display:block;height:100%;width:100%;background:#161213}
+.tm{display:flex;justify-content:center;align-items:center;gap:18px}.tm button{width:52px;font-size:24px;padding:0;border-color:#161213}.tm button:disabled{opacity:.3;cursor:default}
+.low #clock{color:#c81e1b}.low .bar i{background:#c81e1b}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.acts button{border-color:#161213}.acts .main{background:#161213;color:#fff;font-size:19px;padding:12px 26px}.acts .yes{background:#c81e1b;border-color:#c81e1b;color:#fff;font-size:19px;padding:12px 26px}
+#say{min-height:26px;margin:22px 0 0;text-align:center;font-weight:800;font-size:18px}
+.top button{border-color:#fff}
+</style>
+<section id="stage"><div class="wrap">
+<div class="top"><h1>Mímica</h1><button id="snd"></button></div>
+<p id="who"></p>
+<svg class="mime" viewBox="0 0 300 180" aria-hidden="true">
+<path d="M40 180Q52 132 118 126h64q66 6 78 54z" fill="#fff"/><path d="M62 143q88-24 176 0l9 12q-97-24-194 0zM47 166q103-22 206 0l6 14H41z" fill="#161213"/>
+<path d="M128 104h44v28q-22 16-44 0z" fill="#e6d3d2"/>
+<path d="M98 66q0-36 52-36t52 36q0 56-52 56T98 66z" fill="#fff8f5"/><path d="M178 34q24 8 24 32 0 50-43 56 27-24 19-88z" fill="#e6d3d2"/>
+<path d="M92 48Q84 10 150 8q74 0 62 34-4 12-20 8-48-14-86 4-12 4-14-6z" fill="#161213"/><path d="M150 9q2-8 9-8" stroke="#161213" stroke-width="5" fill="none"/><path d="M106 34q12-18 42-18" stroke="#5a4a4c" stroke-width="4" fill="none" stroke-linecap="round"/>
+<circle cx="112" cy="90" r="8" fill="#ffb3bd"/><circle cx="186" cy="90" r="8" fill="#ffa0ac"/>
+<g fill="none" stroke="#161213" stroke-width="4" stroke-linecap="round">
+<g class="i"><path d="M122 74q8-9 16 0M162 74q8-9 16 0"/><path d="M134 98q16 14 32 0" stroke="#c81e1b" stroke-width="5"/></g>
+<g class="r"><path d="M120 60l16-4M164 56l16 4"/><circle cx="130" cy="77" r="4" fill="#161213"/><circle cx="170" cy="77" r="4" fill="#161213"/><path d="M130 66v-1M130 90v7M170 90v7" stroke-width="3"/><path d="M140 101h20" stroke="#c81e1b" stroke-width="6"/></g>
+<g class="o"><path d="M118 58q10-8 18-4M164 54q10-4 18 4"/><circle cx="130" cy="75" r="4" fill="#161213"/><circle cx="170" cy="75" r="4" fill="#161213"/><ellipse cx="150" cy="103" rx="8" ry="10" fill="#c81e1b" stroke="none"/></g></g></svg>
+<div id="card">
+<svg class="glove l" viewBox="0 0 66 56" aria-hidden="true"><path id="g" d="M4 20Q6 2 30 3q30 0 32 18v22q-1 8-7 8t-7-8v-8 12q-1 8-7 8t-7-8V34v11q-1 8-7 8t-7-8V32v8q-1 7-7 7t-7-8z" fill="#fff" stroke="#161213" stroke-width="3" stroke-linejoin="round"/></svg>
+<svg class="glove d" viewBox="0 0 66 56" aria-hidden="true"><use href="#g"/></svg>
+<div id="cat"></div><div id="word" class="big"></div>
+<div class="tm"><button id="tless" aria-label="Menos tiempo">−</button><div id="clock" class="big" role="timer">2:00</div><button id="tmore" aria-label="Más tiempo">+</button></div><div class="bar"><i id="fill"></i></div>
+<div class="acts">
+<button id="see" class="main">Ver palabra</button>
+<button id="yes" class="yes">¡Adivinada! +1</button>
+<button id="hide"></button><button id="pause"></button><button id="skip">Cambiar palabra</button><button id="no">No la adivinaron</button>
+</div></div>
+<p id="say" role="status"></p>
+</div></section>
+<style>
+#teams{padding-block:32px}.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}.head h2{flex:1 1 200px}h2{font-size:26px}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+.team{background:var(--c);color:var(--t);border-radius:16px;padding:16px;outline:0 solid var(--ink)}.team.on{outline-width:5px}
+.team input{background:#fff;color:#161213;border-color:#161213}.team button{border-color:currentColor}
+.tn{display:flex;gap:8px}.tn input{font-weight:800;font-size:18px}
+.score{display:flex;align-items:center;justify-content:space-between;margin:12px 0}.score .big{font-size:64px}.score button{width:48px;font-size:22px;padding:0}
+.team ul{list-style:none;margin:0 0 12px;padding:0}.team li{display:flex;align-items:center;gap:8px;border-top:2px solid color-mix(in srgb,currentColor 25%,transparent);font-weight:600}.team li span{flex:1;overflow-wrap:anywhere}.team li button{border:0;padding:0;width:44px;font-size:22px}
+.team form{display:flex;gap:8px}.none{padding:9px 0}
+</style>
+<section id="teams"><div class="wrap">
+<div class="head"><h2>Equipos</h2><button id="mix">Mezclar participantes</button><button id="addt">Agregar equipo</button></div>
+<div id="list"></div></div></section>
+<style>
+#opts{background:var(--soft);padding-block:32px 48px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px;margin-top:16px}
+#opts label,#opts h3{font-weight:800;font-size:16px;margin:0 0 6px;display:block}#opts select{margin-bottom:16px}
+#cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}#cats button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#fown{display:flex;gap:8px}#own{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}#own button{font-weight:600}
+</style>
+<section id="opts"><div class="wrap"><h2>Palabras y reglas</h2><div class="two">
+<div><h3>Categorías</h3><div id="cats"></div><p id="count" style="margin:0 0 18px"></p>
+<label for="ownw">Agregar tus propias palabras</label><form id="fown"><input id="ownw" autocomplete="off" placeholder="Separadas por comas"><button>Agregar</button></form><div id="own"></div></div>
+<div><label for="mode">Cómo es cada turno</label><select id="mode"><option value="fast">5 palabras con un solo reloj</option><option value="five">5 palabras, con el tiempo completo para cada una</option><option value="one">Una palabra y pasa al otro equipo</option><option value="many">Todas las que puedan hasta que termine el tiempo</option></select>
+<button id="reset">Nueva partida</button></div>
+</div></div></section>
+<script>
+{
+const W={
+Camping:'mochila|carpa de camping|bolsa de dormir|linterna|fogata|brújula|cantimplora|repelente|hamaca|caña de pescar|termo|binoculares|malvavisco|leña|fósforos|soga|navaja|canoa|chaleco salvavidas|reposera|heladerita|botiquín|mapa|silbato|parrilla|protector solar|sombrilla|botas de lluvia|inflador|estaca|mosquito|cascada|montaña|telescopio|bastón de caminata',
+Casa:'aspiradora|escoba|lavarropas|heladera|licuadora|plancha|ventilador|almohada|espejo|escalera|paraguas|tijera|martillo|taladro|sartén|abrelatas|sacacorchos|tostadora|microondas|control remoto|despertador|cortina|ducha|inodoro|cepillo de dientes|secador de pelo|papel higiénico|llave|candado|vela|florero|manguera|balde|rallador|colador|percha|enchufe|lámpara|mecedora|bañera',
+Animales:'elefante|jirafa|canguro|pingüino|cocodrilo|mono|gallina|serpiente|tortuga|conejo|león|caballo|pulpo|cangrejo|murciélago|araña|mariposa|delfín|tiburón|oso|rana|pavo real|camello|perezoso|hormiga|abeja|loro|búho|lobo|rinoceronte|flamenco|avestruz|gorila|caracol|gato|perro|vaca|cerdo|foca|escorpión',
+Acciones:'cepillarse los dientes|andar en bicicleta|cambiar un pañal|pescar|nadar|roncar|estornudar|atarse los cordones|pintar una pared|hacer un asado|sacarse una selfie|patinar sobre hielo|escalar|bailar tango|planchar|pasear al perro|tender la ropa|remar|bostezar|manejar un colectivo|lavar los platos|hacer yoga|saltar la soga|inflar un globo|armar una carpa|cebar mate|cortar cebolla|esconderse|tirarse en paracaídas|hacer dedo|cambiar una rueda|maquillarse|afeitarse|estacionar el auto|volar un barrilete|ordeñar una vaca|soplar las velitas|hacer la vertical|espiar|perder el colectivo',
+Oficios:'bombero|astronauta|dentista|payaso|peluquero|cocinero|policía|carpintero|mozo|director de orquesta|cirujano|fotógrafo|jardinero|mago|árbitro|cartero|piloto|buzo|mecánico|electricista|albañil|veterinario|profesor|bailarina|detective|pirata|torero|panadero|modelo|salvavidas|plomero|cajero|taxista|locutor|pintor|equilibrista|juez|costurera|domador|minero',
+Comida:'pizza|empanada|hamburguesa|espagueti|helado|sushi|asado|milanesa|sopa|palomitas de maíz|huevo frito|banana|sandía|ananá|coco|choclo|limón|ajo|queso|chocolate|algodón de azúcar|torta de cumpleaños|churro|alfajor|dulce de leche|tacos|ensalada|panqueque|chicle|gaseosa|café|mate|uva|naranja|pochoclo|pan|mostaza|picante|panchos|puré',
+Deportes:'fútbol|tenis|básquet|boxeo|natación|surf|esquí|golf|vóley|arquería|esgrima|karate|gimnasia artística|levantamiento de pesas|carrera de autos|equitación|bowling|ping pong|rugby|hockey|béisbol|salto en largo|skate|buceo|sumo|maratón|lanzamiento de jabalina|billar|ajedrez|dardos|tiro penal|polo|nado sincronizado|parapente|metegol',
+Lugares:'playa|aeropuerto|hospital|cine|circo|zoológico|supermercado|gimnasio|biblioteca|iglesia|ascensor|cementerio|montaña rusa|desierto|volcán|isla desierta|peluquería|museo|estadio|escuela|hotel|castillo|cárcel|granja|luna|restaurante|discoteca|estación de tren|túnel|puente|faro|cueva|selva|baño público|sala de espera',
+Objetos:'guitarra|piano|batería|trompeta|violín|flauta|celular|computadora|cámara de fotos|robot|avión|helicóptero|submarino|barco|tren|motocicleta|semáforo|globo|barrilete|yoyó|muñeca|rompecabezas|dado|anteojos|corbata|zapato de taco alto|sombrero|reloj|anillo|valija|billetera|bandera|campana|imán|lupa|marioneta|trompo|máscara|varita mágica|espada|corona|momia|cohete|satélite|ancla'};
+const $=i=>document.getElementById(i),K='mimica-v1',C=[['#1d4fd7','#fff'],['#ffb9c4','#161213'],['#0b6e69','#fff'],['#6a3ba6','#fff'],['#ffcf40','#161213'],['#3a3436','#fff']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pick=a=>a[Math.random()*a.length|0];
+const team=n=>({name:n,players:[],score:0,next:0,draft:''});
+let S={teams:[team('Equipo 1'),team('Equipo 2')],turn:0,phase:'idle',word:'',cat:'',show:true,end:0,left:120,dur:120,total:120,mode:'fast',n:0,v:3,cats:Object.keys(W),own:[],used:[],snd:true,say:''},ac,beep=0,arm;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
+const pool=()=>[...S.cats.flatMap(c=>(W[c]||[]).split?W[c].split('|').map(w=>[w,c]):[]),...S.own.map(w=>[w,'Palabras propias'])];
+const draw=()=>{const p=pool();let f=p.filter(x=>!S.used.includes(x[0]));if(!f.length){S.used=[];f=p.filter(x=>x[0]!==S.word);if(!f.length)f=p}[S.word,S.cat]=pick(f);S.used.push(S.word);S.show=true};
+const tone=(f,d,at=0)=>{if(!S.snd||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}};
+const T=()=>S.teams[S.turn],actor=t=>t.players.length?t.players[t.next%t.players.length]:'';
+const five=()=>S.mode==='five'||S.mode==='fast';
+const pass=()=>{S.n=0;T().next++;S.turn=(S.turn+1)%S.teams.length;S.phase='idle';S.word='';S.left=S.dur};
+const next=()=>{draw();S.say+='. Mostrale la nueva palabra a '+(actor(T())||'quien actúa')};
+const done=ok=>{S.n++;const live=S.phase!=='over';if(five()&&S.n<5){if(S.mode==='fast'&&live)return next();if(S.mode==='five'){S.phase='idle';S.word='';S.left=S.dur;return}}if(S.mode==='many'&&ok&&live)return next();pass();S.say+='. Ahora juega '+(T().name||'el otro equipo')};
+const time=()=>{const l=S.phase==='run'?Math.max(0,(S.end-Date.now())/1000):S.phase==='idle'?S.dur:S.left,s=Math.ceil(l);
+ $('clock').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0');$('fill').style.width=(S.phase==='idle'?100:l/S.total*100)+'%';
+ $('stage').className=(S.phase==='run'||S.phase==='pause'?'run':S.phase==='over'?'over':'')+(S.phase!=='idle'&&s<=10?' low':'');
+ if(S.phase==='run'){if(s<=5&&s>0&&s!==beep){beep=s;tone(660,.12)}
+  if(l<=0){S.phase='over';S.left=0;S.say='¡Se terminó el tiempo!';tone(300,.35);tone(220,.7,.35);main()}}};
+const main=()=>{const p=S.phase,a=actor(T()),live=p==='run'||p==='pause';
+ $('who').innerHTML='Turno de <b>'+esc(T().name||'Equipo '+(S.turn+1))+'</b>'+(a?', actúa <b>'+esc(a)+'</b>':'')+(five()?'<br>Palabra '+Math.min(S.n+1,5)+' de 5':'');
+ $('cat').textContent=p==='idle'?'Mirá la palabra y pasale el celu a alguien del otro equipo':S.show?S.cat:'Palabra tapada';
+ $('word').textContent=p==='idle'?'¿Listos?':S.show?S.word[0].toUpperCase()+S.word.slice(1):'· · ·';
+ $('see').hidden=p!=='idle';$('yes').hidden=p==='idle';$('tless').hidden=$('tmore').hidden=p!=='idle';$('tless').disabled=S.dur<=30;$('tmore').disabled=S.dur>=240;$('no').hidden=p==='idle';$('hide').hidden=$('pause').hidden=$('skip').hidden=!live;
+ $('hide').textContent=S.show?'Tapar palabra':'Mostrar palabra';$('pause').textContent=p==='pause'?'Seguir':'Pausar';
+ $('snd').textContent=S.snd?'Sonido: sí':'Sonido: no';$('say').textContent=S.say;
+ document.querySelectorAll('.team').forEach((e,i)=>{e.classList.toggle('on',i===S.turn);e.querySelector('.score .big').textContent=S.teams[i].score});
+ time();save()};
+const teams=()=>{$('list').innerHTML=S.teams.map((t,i)=>`<div class="team" data-i="${i}" style="--c:${C[i%6][0]};--t:${C[i%6][1]}">
+<div class="tn"><input id="tn${i}" class="name" aria-label="Nombre del equipo ${i+1}" value="${esc(t.name)}" maxlength="30">${S.teams.length>2?`<button data-a="delt" aria-label="Quitar equipo">×</button>`:''}</div>
+<div class="score"><button data-a="less" aria-label="Restar un punto">−</button><span class="big">${t.score}</span><button data-a="more" aria-label="Sumar un punto">+</button></div>
+<ul>${t.players.map((n,j)=>`<li><span>${esc(n)}</span><button data-a="delp" data-j="${j}" aria-label="Quitar a ${esc(n)}">×</button></li>`).join('')||'<li class="none">Todavía no hay participantes</li>'}</ul>
+<form><input id="pn${i}" class="draft" aria-label="Nuevo participante" placeholder="Nombre" autocomplete="off" maxlength="30" value="${esc(t.draft)}"><button>Agregar</button></form></div>`).join('');$('addt').hidden=S.teams.length>5;main()};
+const opts=()=>{$('cats').innerHTML=Object.keys(W).map(c=>`<button data-c="${c}" aria-pressed="${S.cats.includes(c)}">${c}</button>`).join('');
+ $('count').textContent=pool().length+' palabras en juego. No se repiten hasta que salgan todas.';
+ $('own').innerHTML=S.own.map((w,i)=>`<button data-o="${i}" aria-label="Quitar ${esc(w)}">${esc(w)} ×</button>`).join('');$('mode').value=S.mode;save()};
+const on=(i,f)=>$(i).addEventListener('click',f);
+on('see',()=>{try{ac=ac||new AudioContext();ac.resume()}catch{}draw();S.phase='run';S.total=S.dur;S.end=Date.now()+S.dur*1000;S.say='Pasale el celu a alguien del otro equipo para que controle';beep=0;main()});
+on('yes',()=>{const t=T();t.score++;S.say='¡Punto para '+(t.name||'el equipo')+'! Era: '+S.word;tone(660,.15);tone(990,.3,.13);done(true);main()});
+on('no',()=>{S.say='Sin punto. Era: '+S.word;done(false);main()});
+on('hide',()=>{S.show=!S.show;main()});on('skip',()=>{draw();main()});
+on('pause',()=>{if(S.phase==='run'){S.left=Math.max(0,(S.end-Date.now())/1000);S.phase='pause'}else{S.end=Date.now()+S.left*1000;S.phase='run'}main()});
+on('snd',()=>{S.snd=!S.snd;main()});
+on('addt',()=>{S.teams.push(team('Equipo '+(S.teams.length+1)));teams()});
+on('mix',()=>{const a=S.teams.flatMap(t=>t.players);for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}S.teams.forEach(t=>{t.players=[];t.next=0});a.forEach((n,i)=>S.teams[i%S.teams.length].players.push(n));teams()});
+on('list',e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+b.closest('.team').dataset.i,t=S.teams[i],a=b.dataset.a;
+ if(a==='more'||a==='less'){t.score=Math.max(0,t.score+(a==='more'?1:-1));return main()}
+ if(a==='delp'){const j=+b.dataset.j,n=t.players.length,k=t.next%n;t.players.splice(j,1);t.next=j<k?k-1:k}
+ if(a==='delt'){if(i===S.turn&&S.phase!=='idle'){S.phase='idle';S.word=''}if(i===S.turn)S.n=0;S.teams.splice(i,1);if(i<S.turn)S.turn--;S.turn%=S.teams.length}teams()});
+$('list').addEventListener('input',e=>{const t=S.teams[e.target.closest('.team').dataset.i];if(e.target.className==='name')t.name=e.target.value;else t.draft=e.target.value;main()});
+$('list').addEventListener('submit',e=>{e.preventDefault();const i=e.target.closest('.team').dataset.i,t=S.teams[i],n=t.draft.split(',').map(x=>x.trim()).filter(Boolean);t.draft='';t.players.push(...n);teams();$('pn'+i).focus()});
+on('cats',e=>{const c=e.target.dataset.c;if(!c)return;const n=S.cats.includes(c)?S.cats.filter(x=>x!==c):[...S.cats,c];if(n.length||S.own.length)S.cats=n;opts()});
+$('fown').addEventListener('submit',e=>{e.preventDefault();S.own=[...new Set([...S.own,...$('ownw').value.split(',').map(x=>x.trim()).filter(Boolean)])];$('ownw').value='';opts()});
+on('own',e=>{const o=e.target.dataset.o;if(o===undefined)return;S.own.splice(+o,1);if(!S.cats.length&&!S.own.length)S.cats=Object.keys(W);opts()});
+$('mode').addEventListener('change',e=>{S.mode=e.target.value;S.n=0;main()});const dur=d=>{S.dur=Math.min(240,Math.max(30,S.dur+d));main()};on('tless',()=>dur(-30));on('tmore',()=>dur(30));
+on('reset',()=>{const b=$('reset');if(!arm){b.textContent='Tocá otra vez para borrar los puntos';arm=setTimeout(()=>{arm=0;b.textContent='Nueva partida'},4000);return}clearTimeout(arm);arm=0;b.textContent='Nueva partida';S.teams.forEach(t=>{t.score=0;t.next=0});S.turn=0;S.n=0;S.phase='idle';S.word='';S.say='';teams();scrollTo(0,0)});
+const start=d=>{let o=d&&d.S;if(!o)try{o=JSON.parse(localStorage.getItem(K))}catch{}if(o&&o.teams&&!(o.v>2)){o.mode='fast';o.n=0;o.v=3;if(o.phase!=='idle'){o.phase='idle';o.word=''}}if(o&&o.teams)Object.assign(S,o);if(d&&d.own)$('ownw').value=d.own;teams();opts();setInterval(time,200)};
+const h=window.claude?.hot;h?.snapshot?.(()=>({S,own:$('ownw').value}));h?.ready?h.ready(start):start(h?.data??{});
+}
+</script></body></html>
